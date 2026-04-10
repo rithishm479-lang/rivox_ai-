@@ -1,13 +1,9 @@
 from flask import Flask, render_template, request, jsonify, session, redirect
-import mysql.connector
 from chatbot import chatbot_response
 import os
 
 app = Flask(__name__)
 app.secret_key = "rivox_secret"
-
-# ✅ Database connection
-db = None
 
 # 🏠 Home page
 @app.route("/")
@@ -16,21 +12,14 @@ def home():
         return redirect("/login")
     return render_template("index.html")
 
-# 🔐 Login
+# 🔐 Login (TEMP)
 @app.route("/login", methods=["GET","POST"])
 def login():
     if request.method == "POST":
         email = request.form["email"]
         password = request.form["password"]
 
-        cursor = db.cursor()
-        cursor.execute(
-            "SELECT * FROM users WHERE email=%s AND password=%s",
-            (email, password)
-        )
-        user = cursor.fetchone()
-
-        if user:
+        if email == "test@gmail.com" and password == "1234":
             session["user"] = email
             return redirect("/")
         else:
@@ -38,29 +27,21 @@ def login():
 
     return render_template("login.html")
 
+# 🚪 Logout
 @app.route("/logout")
 def logout():
     session.pop("user", None)
     return redirect("/login")
 
+# 🆕 Register (TEMP - no DB)
 @app.route("/register", methods=["GET","POST"])
 def register():
     if request.method == "POST":
-        email = request.form["email"]
-        password = request.form["password"]
-
-        cursor = db.cursor()
-        cursor.execute(
-            "INSERT INTO users (email, password) VALUES (%s,%s)",
-            (email, password)
-        )
-        db.commit()
-
-        return redirect("/login")
+        return redirect("/login")  # just redirect for now
 
     return render_template("register.html")
 
-# 💬 Chat route
+# 💬 Chat
 @app.route("/chat", methods=["POST"])
 def chat():
     try:
@@ -78,8 +59,6 @@ def chat():
         return jsonify({"reply": "Something went wrong 😢"}), 500
 
 
-# 🚀 Run app (ONLY ONCE, LAST LINE)
+# 🚀 RUN APP (CORRECT)
 if __name__ == "__main__":
-    import os
-app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
-    
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
