@@ -1,113 +1,110 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Rivox AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rivox AI</title>
 
-<button onclick="window.location.href='/logout'" 
-style="float:right; background:red; color:white; border:none; padding:5px 10px; border-radius:5px;">
-Logout
-</button>
-    <style>
-        body {
-    background: #000000;
-    color: white;
+<style>
+body {
+    margin: 0;
     font-family: Arial, sans-serif;
+    background: #212121;
+    color: white;
+}
+
+/* Chat container */
+.chat-container {
     display: flex;
-    justify-content: center;
-    align-items: center;
+    flex-direction: column;
     height: 100vh;
 }
 
-.chat-container {
-    width: 400px;
-    background: rgba(20, 20, 20, 0.9);
-    backdrop-filter: blur(15px);
-    border-radius: 20px;
-    padding: 20px;
-    box-shadow: 0 0 25px rgba(255,255,255,0.1);
+/* Header */
+.header {
+    padding: 15px;
+    background: #2b2b2b;
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
 }
 
-#chat-box {
-    height: 300px;
+/* Messages */
+.messages {
+    flex: 1;
     overflow-y: auto;
-    background: #050505;
-    padding: 10px;
+    padding: 15px;
+}
+
+/* Message row */
+.row {
+    display: flex;
+    align-items: flex-start;
+    margin: 10px 0;
+}
+
+/* Avatar */
+.avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+/* Bubble */
+.message {
+    padding: 10px 14px;
     border-radius: 10px;
-    margin-bottom: 10px;
+    max-width: 70%;
 }
 
-/* USER MESSAGE */
-.user {
-    text-align: right;
-    margin: 8px;
-}
-
-.user span {
-    background: #6366f1;
-    color: white;
-    padding: 10px;
-    border-radius: 12px;
-    display: inline-block;
-}
-
-/* BOT MESSAGE */
+/* Bot message */
 .bot {
-    text-align: left;
-    margin: 8px;
+    background: #2b2b2b;
 }
 
-.bot span {
-    background: #1e1e1e;
-    color: white;
-    padding: 10px;
-    border-radius: 12px;
-    display: inline-block;
+/* User message */
+.user {
+    background: #3a3a3a;
+    margin-left: auto;
 }
 
-/* INPUT */
+/* Input area */
 .input-area {
     display: flex;
-    gap: 5px;
+    padding: 10px;
+    background: #2b2b2b;
 }
 
 input {
     flex: 1;
-    padding: 10px;
-    border-radius: 10px;
+    padding: 12px;
     border: none;
+    border-radius: 6px;
     outline: none;
-    background: #111;
+    font-size: 16px;
+    background: #3a3a3a;
     color: white;
 }
 
-/* BUTTON */
 button {
-    padding: 10px;
+    margin-left: 10px;
+    padding: 12px 16px;
     border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    background: linear-gradient(45deg, #6366f1, #8b5cf6);
+    background: #555;
     color: white;
+    border-radius: 6px;
+    cursor: pointer;
 }
 
 button:hover {
-    transform: scale(1.05);
+    background: #777;
 }
 
-/* VOICE WAVE */
-.wave {
-    display:inline-block;
-    width:5px;
-    height:10px;
-    background:#38bdf8;
-    margin:2px;
-    animation: wave 1s infinite;
-}
-
-@keyframes wave {
-    0% { height:10px; }
-    50% { height:25px; }
-    100% { height:10px; }
+/* Mobile */
+@media (max-width: 600px) {
+    .message {
+        max-width: 85%;
+    }
 }
 </style>
 </head>
@@ -115,121 +112,71 @@ button:hover {
 <body>
 
 <div class="chat-container">
-    <h1>🤖 Rivox AI</h1>
 
-    <div id="chat-box"></div>
-    <div id="voice-wave" style="display:none; text-align:center; margin:10px;">
-    <span class="wave"></span>
-    <span class="wave"></span>
-    <span class="wave"></span>
-</div>
+    <!-- 🔥 HEADER -->
+    <div class="header">🤖 Rivox AI Assistant</div>
+
+    <div class="messages" id="messages"></div>
 
     <div class="input-area">
-        <input id="message" placeholder="Type a message...">
-        <button onclick="sendMessage()">➤</button>
-        <button onclick="startVoice()">🎤</button>
+        <input id="message" placeholder="Ask anything...">
+        <button onclick="sendMessage()">Send</button>
     </div>
+
 </div>
 
 <script>
+function addMessage(text, type) {
+    const row = document.createElement("div");
+    row.classList.add("row");
 
-    window.speechSynthesis.onvoiceschanged = () => {
-    window.speechSynthesis.getVoices();
-};
-function speakText(text) {
-    const speech = new SpeechSynthesisUtterance(text);
+    const avatar = document.createElement("img");
+    avatar.classList.add("avatar");
 
-    const voices = window.speechSynthesis.getVoices();
+    // 👉 Avatar images
+    if (type === "bot") {
+        avatar.src = "https://cdn-icons-png.flaticon.com/512/4712/4712027.png";
+    } else {
+        avatar.src = "https://cdn-icons-png.flaticon.com/512/847/847969.png";
+    }
 
-    let femaleVoice = voices.find(voice =>
-        voice.name.toLowerCase().includes("female") ||
-        voice.name.toLowerCase().includes("zira") ||
-        voice.name.toLowerCase().includes("susan")
-    );
+    const msg = document.createElement("div");
+    msg.classList.add("message", type);
+    msg.innerText = text;
 
-    speech.voice = femaleVoice || voices[0];
+    if (type === "user") {
+        row.style.justifyContent = "flex-end";
+        row.appendChild(msg);
+        row.appendChild(avatar);
+    } else {
+        row.appendChild(avatar);
+        row.appendChild(msg);
+    }
 
-    speech.rate = 0.9;
-    speech.pitch = 1.3;
-    speech.lang = "en-US";
+    document.getElementById("messages").appendChild(row);
 
-    window.speechSynthesis.speak(speech);
+    document.getElementById("messages").scrollTop =
+        document.getElementById("messages").scrollHeight;
 }
-function startVoice() {
-    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
 
+function sendMessage() {
+    let input = document.getElementById("message");
+    let text = input.value.trim();
 
-    document.getElementById("voice-wave").style.display = "block";
+    if (!text) return;
 
-    recognition.lang = "en-US";
-    recognition.start();
+    addMessage(text, "user");
+    input.value = "";
 
-    recognition.onresult = function(event) {
-        
-        document.getElementById("voice-wave").style.display = "none";
-
-        let text = event.results[0][0].transcript;
-        document.getElementById("message").value = text;
-
-        sendMessage(true);
-    };
-
-    recognition.onerror = function() {
-        document.getElementById("voice-wave").style.display = "none";
-    };
-}
-    
-
-function sendMessage(isVoice = false){
-    let msg = document.getElementById("message").value;
-    if(msg.trim() === "") return;
-
-    let chatBox = document.getElementById("chat-box");
-
-    chatBox.innerHTML += `<div class="user"><span>${msg}</span></div>`;
-
-    fetch("/chat",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({message:msg})
+    fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: text})
     })
-    .then(res=>res.json())
-    .then(data=>{
-    let botDiv = document.createElement("div");
-    botDiv.className = "bot";
-    chatBox.appendChild(botDiv);
-
-    // typing effect
-    let text = data.reply;
-    let i = 0;
-
-    function typeEffect() {
-        if (i < text.length) {
-            botDiv.innerHTML = `<span>${text.substring(0, i)}</span>`;
-            i++;
-            setTimeout(typeEffect, 15);
-        }
-    }
-
-    typeEffect();
-
-    // 🎙️ voice only if mic used
-    if (isVoice) {
-        speakText(data.reply);
-    }
-
-    chatBox.scrollTop = chatBox.scrollHeight;
-    document.getElementById("message").value = "";
-});
-}
-function speakText(text) {
-    const speech = new SpeechSynthesisUtterance(text);
-
-    speech.rate = 0.9;   // slow calm
-    speech.pitch = 1;
-    speech.lang = "en-US";
-
-    window.speechSynthesis.speak(speech);
+    .then(res => res.json())
+    .then(data => {
+        addMessage(data.reply, "bot");
+    });
 }
 </script>
 
