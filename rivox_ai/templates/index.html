@@ -12,37 +12,32 @@ body {
     color: white;
 }
 
-/* Chat container */
 .chat-container {
     display: flex;
     flex-direction: column;
     height: 100vh;
 }
 
-/* Header */
 .header {
     padding: 15px;
     background: #2b2b2b;
     text-align: center;
     font-weight: bold;
-    font-size: 18px;
+    font-size: 20px;
 }
 
-/* Messages */
 .messages {
     flex: 1;
     overflow-y: auto;
     padding: 15px;
 }
 
-/* Message row */
 .row {
     display: flex;
     align-items: flex-start;
     margin: 10px 0;
 }
 
-/* Avatar */
 .avatar {
     width: 35px;
     height: 35px;
@@ -50,25 +45,22 @@ body {
     margin-right: 10px;
 }
 
-/* Bubble */
 .message {
     padding: 10px 14px;
     border-radius: 10px;
     max-width: 70%;
+    line-height: 1.5;
 }
 
-/* Bot message */
 .bot {
     background: #2b2b2b;
 }
 
-/* User message */
 .user {
     background: #3a3a3a;
     margin-left: auto;
 }
 
-/* Input area */
 .input-area {
     display: flex;
     padding: 10px;
@@ -100,7 +92,6 @@ button:hover {
     background: #777;
 }
 
-/* Mobile */
 @media (max-width: 600px) {
     .message {
         max-width: 85%;
@@ -113,31 +104,50 @@ button:hover {
 
 <div class="chat-container">
 
-    <!-- 🔥 HEADER -->
-    <div class="header">🤖 Rivox AI Assistant</div>
+    <div class="header">
+        🤖 Rivox AI Assistant
+    </div>
 
-    <div class="messages" id="messages"></div>
+    <div class="messages" id="messages">
+
+        <!-- Welcome message -->
+        <div class="row">
+            <img class="avatar"
+            src="https://cdn-icons-png.flaticon.com/512/4712/4712027.png">
+
+            <div class="message bot">
+                Hey! 😊 How can I help you?
+            </div>
+        </div>
+
+    </div>
 
     <div class="input-area">
         <input id="message" placeholder="Ask anything...">
+
         <button onclick="sendMessage()">Send</button>
+
+        <button onclick="startVoice()">🎤</button>
     </div>
 
 </div>
 
 <script>
+
 function addMessage(text, type) {
+
     const row = document.createElement("div");
     row.classList.add("row");
 
     const avatar = document.createElement("img");
     avatar.classList.add("avatar");
 
-    // 👉 Avatar images
     if (type === "bot") {
-        avatar.src = "https://cdn-icons-png.flaticon.com/512/4712/4712027.png";
+        avatar.src =
+        "https://cdn-icons-png.flaticon.com/512/4712/4712027.png";
     } else {
-        avatar.src = "https://cdn-icons-png.flaticon.com/512/847/847969.png";
+        avatar.src =
+        "https://cdn-icons-png.flaticon.com/512/847/847969.png";
     }
 
     const msg = document.createElement("div");
@@ -145,39 +155,100 @@ function addMessage(text, type) {
     msg.innerText = text;
 
     if (type === "user") {
+
         row.style.justifyContent = "flex-end";
+
         row.appendChild(msg);
         row.appendChild(avatar);
+
     } else {
+
         row.appendChild(avatar);
         row.appendChild(msg);
+
     }
 
     document.getElementById("messages").appendChild(row);
 
     document.getElementById("messages").scrollTop =
-        document.getElementById("messages").scrollHeight;
+    document.getElementById("messages").scrollHeight;
 }
 
 function sendMessage() {
+
     let input = document.getElementById("message");
+
     let text = input.value.trim();
 
     if (!text) return;
 
     addMessage(text, "user");
+
     input.value = "";
 
     fetch("/chat", {
+
         method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({message: text})
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            message: text
+        })
+
     })
+
     .then(res => res.json())
+
     .then(data => {
+
         addMessage(data.reply, "bot");
+
+        // 🔊 Voice reply
+        let speech = new SpeechSynthesisUtterance(data.reply);
+        speech.lang = "en-US";
+        window.speechSynthesis.speak(speech);
+
     });
+
 }
+
+function startVoice() {
+
+    const recognition =
+    new (window.SpeechRecognition ||
+    window.webkitSpeechRecognition)();
+
+    recognition.lang = "en-US";
+
+    recognition.start();
+
+    recognition.onresult = function(event) {
+
+        let text = event.results[0][0].transcript;
+
+        document.getElementById("message").value = text;
+
+        sendMessage();
+
+    };
+
+}
+
+// ⌨️ ENTER KEY SUPPORT
+document.getElementById("message")
+.addEventListener("keypress", function(event) {
+
+    if (event.key === "Enter") {
+
+        sendMessage();
+
+    }
+
+});
+
 </script>
 
 </body>
